@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#2b2350">
+  <title>小鸭子的黄昏骑行</title>
+  <style>
+    <!-- INLINE:STYLES -->
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" role="img" aria-label="小鸭子骑自行车的 3D 场景"></canvas>
+
+    <div id="hud">
+      <header id="title">
+        <h1>小鸭子的黄昏骑行</h1>
+        <p>一场乡间兜风</p>
+      </header>
+
+      <p id="hint" role="status" aria-live="polite">
+        <span data-hint-text>拖拽环视 · 滚轮缩放 · 空格暂停</span>
+      </p>
+
+      <div id="controls" role="group" aria-label="播放与视角控制">
+        <button id="pause" type="button" aria-pressed="false" aria-label="暂停骑行">
+          <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="7" y="5" width="3.6" height="14" rx="1.4"></rect>
+            <rect x="13.4" y="5" width="3.6" height="14" rx="1.4"></rect>
+          </svg>
+          <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden>
+            <path d="M8.4 5.7v12.6c0 .83.9 1.34 1.61.92l10.1-6.3a1.07 1.07 0 0 0 0-1.83L10 4.78A1.07 1.07 0 0 0 8.4 5.7Z"></path>
+          </svg>
+          <span data-label>暂停</span>
+        </button>
+
+        <fieldset id="views">
+          <legend>视角</legend>
+          <button type="button" data-view="follow" aria-pressed="true" aria-label="切换到跟随视角">跟随</button>
+          <button type="button" data-view="side" aria-pressed="false" aria-label="切换到侧面视角">侧面</button>
+          <button type="button" data-view="front" aria-pressed="false" aria-label="切换到正面视角">正面</button>
+        </fieldset>
+      </div>
+
+      <button id="help" type="button" aria-label="操作提示" aria-expanded="true" aria-controls="hint">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M9.35 9.15a2.85 2.85 0 1 1 4.42 2.44c-.9.54-1.52 1.08-1.52 2.21v.42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          <circle cx="12.25" cy="17.5" r="1.25" fill="currentColor"></circle>
+        </svg>
+      </button>
+    </div>
+
+    <div id="fallback" role="alert" aria-atomic="true" hidden>
+      <p>当前浏览器无法显示 3D 场景，请刷新页面，或使用最新版 Chrome / Edge / Safari 打开</p>
+    </div>
+  </div>
+
+  <script>
+    <!-- INLINE:THREE -->
+  </script>
+  <script>
+    <!-- INLINE:LOGIC -->
+  </script>
+  <script>
+    <!-- INLINE:SCENE -->
+  </script>
+  <script>
+    <!-- INLINE:UI -->
+  </script>
+  <script>
+    <!-- INLINE:DESKTOP_HOST -->
+  </script>
+  <script>
+    <!-- INLINE:MAIN -->
+  </script>
+</body>
+</html>

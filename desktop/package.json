@@ -1,0 +1,14 @@
+{
+  "name": "duck-wallpaper",
+  "version": "0.1.0",
+  "private": true,
+  "description": "小鸭壁纸 - Tauri 2 desktop wallpaper host",
+  "scripts": {
+    "tauri": "tauri",
+    "tauri:info": "tauri info",
+    "build": "tauri build --no-bundle"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
+  }
+}

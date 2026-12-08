@@ -1,0 +1,23 @@
+# Local verification / workbench state
+.t109-verify/
+.t110-verify/
+.t111-verify/
+.t112-verify/
+.t120-verify/
+.happy-coding/
+.agents/
+.tmp*
+
+# Build / dependencies
+node_modules/
+desktop/node_modules/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+dist/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,536 @@
+/* ------------------------------------------------------------------
+   小鸭子的黄昏骑行 — 全局样式基线
+   系统字体栈，无外部资源；所有视觉效果均由 CSS 与内联脚本完成。
+------------------------------------------------------------------- */
+
+:root {
+  /* 黄昏调色板 */
+  --sky-top: #26224b;
+  --sky-mid: #4b2f5c;
+  --sky-rose: #8f4f66;
+  --sky-low: #d97a63;
+  --sky-glow: #f4b978;
+  --sky-horizon: #f8d7a1;
+  --sun-core: #fff3c9;
+  --sun-edge: rgba(255, 150, 90, 0);
+
+  /* 文字与强调色 */
+  --ink: #fff4e2;
+  --ink-soft: rgba(255, 238, 214, 0.74);
+  --ink-faint: rgba(255, 238, 214, 0.5);
+  --accent: #ffb45e;
+  --accent-strong: #ff8b4c;
+  --accent-ink: #35202a;
+
+  /* 面板 */
+  --panel: rgba(38, 22, 40, 0.42);
+  --panel-strong: rgba(32, 18, 36, 0.62);
+  --panel-border: rgba(255, 226, 190, 0.22);
+  --panel-highlight: rgba(255, 244, 226, 0.09);
+  --panel-shadow: 0 18px 50px rgba(20, 10, 28, 0.24);
+
+  /* 圆角与间距 */
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 9px;
+  --radius-pill: 999px;
+  --gap-sm: 8px;
+  --gap-md: 14px;
+  --gap-lg: 24px;
+
+  /* 动效 */
+  --dur-fast: 160ms;
+  --dur-med: 320ms;
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* 字体 */
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Noto Sans CJK SC", "Source Han Sans SC", system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  background: var(--sky-top);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ------------------------------------------------------------------
+   舞台：黄昏天空 + 落日 + 远山，全部由 CSS 绘制，
+   画布透明覆盖其上；在 3D 场景就绪前也不会白屏。
+------------------------------------------------------------------- */
+
+#app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      120% 80% at 72% 78%,
+      rgba(255, 196, 120, 0.55) 0%,
+      rgba(255, 150, 90, 0.18) 32%,
+      transparent 62%
+    ),
+    linear-gradient(
+      180deg,
+      var(--sky-top) 0%,
+      var(--sky-mid) 26%,
+      var(--sky-rose) 52%,
+      var(--sky-low) 74%,
+      var(--sky-glow) 88%,
+      var(--sky-horizon) 100%
+    );
+}
+
+#app::before {
+  content: "";
+  position: absolute;
+  left: 70%;
+  top: 55%;
+  width: min(26vw, 260px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 45%,
+    var(--sun-core) 0%,
+    #ffd995 42%,
+    rgba(255, 178, 105, 0.75) 66%,
+    var(--sun-edge) 72%
+  );
+  filter: blur(1px);
+  opacity: 0.9;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+#app::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 22%;
+  background:
+    radial-gradient(
+      60% 100% at 20% 100%,
+      rgba(43, 26, 45, 0.78) 0 60%,
+      transparent 61%
+    ),
+    radial-gradient(
+      55% 90% at 78% 100%,
+      rgba(33, 20, 40, 0.7) 0 60%,
+      transparent 61%
+    ),
+    linear-gradient(180deg, transparent, rgba(30, 18, 35, 0.65));
+  pointer-events: none;
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  outline: none;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out);
+}
+
+/* 首个 3D 帧渲染完成后才淡入，CSS 黄昏背景作为启动前的兜底。 */
+html.is-ready #scene {
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------------
+   HUD：默认不拦截画布交互，仅交互控件恢复 pointer-events。
+------------------------------------------------------------------- */
+
+#hud {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--gap-md);
+  padding:
+    calc(20px + env(safe-area-inset-top))
+    calc(22px + env(safe-area-inset-right))
+    calc(20px + env(safe-area-inset-bottom))
+    calc(22px + env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+#title {
+  justify-self: start;
+  max-width: min(34rem, 92vw);
+  padding: 14px 18px;
+  border: 1px solid rgba(255, 224, 186, 0.16);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    135deg,
+    rgba(31, 18, 38, 0.44),
+    rgba(31, 18, 38, 0.14)
+  );
+  box-shadow: 0 18px 50px rgba(20, 10, 28, 0.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+#title h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.55rem, 3.4vw, 2.6rem);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  line-height: 1.16;
+  text-shadow: 0 2px 18px rgba(25, 12, 32, 0.35);
+}
+
+#title p {
+  margin: 0.42em 0 0;
+  color: var(--ink-soft);
+  font-size: clamp(0.82rem, 1.4vw, 1rem);
+  letter-spacing: 0.18em;
+}
+
+#hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  z-index: 1;
+  width: max-content;
+  max-width: min(90vw, 34rem);
+  margin: 0;
+  padding: 8px 15px;
+  border: 1px solid rgba(255, 226, 190, 0.14);
+  border-radius: var(--radius-pill);
+  background: rgba(31, 18, 38, 0.32);
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-align: center;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transform: translateX(-50%);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--dur-med) var(--ease-out),
+    transform var(--dur-med) var(--ease-out),
+    visibility 0s linear 0s;
+}
+
+#hint.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 4px) scale(0.98);
+  transition:
+    opacity var(--dur-med) var(--ease-out),
+    transform var(--dur-med) var(--ease-out),
+    visibility 0s linear var(--dur-med);
+}
+
+#controls {
+  grid-row: 3;
+  justify-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-sm);
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--panel-shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  pointer-events: auto;
+}
+
+#controls button {
+  appearance: none;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.55em 0.95em;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--panel-highlight);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 550;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+#controls button:hover {
+  border-color: rgba(255, 226, 190, 0.3);
+  background: rgba(255, 238, 214, 0.16);
+}
+
+#controls button:active {
+  transform: translateY(1px);
+}
+
+#views button[aria-pressed="true"] {
+  border-color: rgba(255, 215, 160, 0.7);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 180, 94, 0.96),
+    rgba(255, 139, 76, 0.92)
+  );
+  color: var(--accent-ink);
+  box-shadow: 0 6px 18px rgba(255, 139, 76, 0.28);
+}
+
+#views button[aria-pressed="true"]:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 194, 118, 0.98),
+    rgba(255, 153, 92, 0.95)
+  );
+  border-color: rgba(255, 226, 185, 0.85);
+}
+
+#controls button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* 暂停/继续：运行态为中性玻璃底，暂停态为奶油实底，避免与视角橙色混淆。 */
+#pause {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+#pause .icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: currentColor;
+}
+
+#pause .icon[hidden] {
+  display: none;
+}
+
+#pause[aria-pressed="true"] {
+  border-color: rgba(255, 236, 206, 0.9);
+  background: linear-gradient(160deg, #fff7e8 0%, #ffe6bf 100%);
+  color: #3a2230;
+  box-shadow:
+    0 7px 20px rgba(255, 208, 148, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+#pause[aria-pressed="true"]:hover {
+  border-color: #fff1d8;
+  background: linear-gradient(160deg, #fffaf0 0%, #ffedd2 100%);
+}
+
+#views {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#views legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------
+   右下角操作提示入口：独立于控制条，始终可点。
+------------------------------------------------------------------- */
+
+#help {
+  position: absolute;
+  right: calc(22px + env(safe-area-inset-right));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--panel-border);
+  border-radius: 50%;
+  background: var(--panel-strong);
+  color: var(--ink);
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: var(--panel-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+#help:hover {
+  border-color: rgba(255, 226, 190, 0.38);
+  background: rgba(54, 32, 54, 0.7);
+  color: #fff8ea;
+}
+
+#help:active {
+  transform: scale(0.96);
+}
+
+#help[aria-expanded="true"] {
+  border-color: rgba(255, 226, 190, 0.34);
+  color: #fffaf0;
+}
+
+#help:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+#help svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+/* ------------------------------------------------------------------
+   无 WebGL 时的兜底提示
+------------------------------------------------------------------- */
+
+#fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(
+      90% 70% at 50% 42%,
+      rgba(143, 79, 102, 0.4) 0%,
+      transparent 70%
+    ),
+    linear-gradient(180deg, #2b2350 0%, #3d2947 55%, #5d3549 100%);
+  color: var(--ink);
+  font-size: clamp(0.95rem, 1.6vw, 1.1rem);
+  line-height: 1.8;
+  text-align: center;
+}
+
+#fallback p {
+  max-width: 34rem;
+  margin: 0;
+}
+
+#fallback[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------------------------
+   响应式与可访问性
+------------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  #hud {
+    gap: 10px;
+    padding:
+      calc(14px + env(safe-area-inset-top))
+      calc(14px + env(safe-area-inset-right))
+      calc(14px + env(safe-area-inset-bottom))
+      calc(14px + env(safe-area-inset-left));
+  }
+
+  #title {
+    padding: 11px 14px;
+    border-radius: var(--radius-md);
+  }
+
+  #title p {
+    letter-spacing: 0.12em;
+  }
+
+  #hint {
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 150px);
+    padding: 7px 13px;
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
+  }
+
+  #controls {
+    width: 100%;
+    flex-wrap: nowrap;
+    border-radius: var(--radius-md);
+  }
+
+  #controls button {
+    flex: 0 0 auto;
+  }
+
+  #help {
+    right: calc(14px + env(safe-area-inset-right));
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    width: 48px;
+    height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-med: 0ms;
+  }
+
+  #scene {
+    transition: none;
+  }
+}

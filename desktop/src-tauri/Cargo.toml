@@ -1,0 +1,41 @@
+[package]
+name = "duck-wallpaper"
+version = "0.1.0"
+description = "小鸭壁纸 Tauri 2 desktop wallpaper host"
+edition = "2021"
+
+[lib]
+name = "duck_wallpaper_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-ico"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-single-instance = "2"
+# T-108：开机自启固定写入 HKCU Run。tauri-plugin-autostart 底层
+# auto-launch 的默认 Dynamic 模式在管理员身份运行时会写 HKLM，
+# 这里直接使用同一 crate 的 CurrentUser 模式。
+auto-launch = "0.6"
+# T-106：Win32 桌面壁纸层。windows-sys 0.61 与 Tauri 2.13 已锁定的
+# windows-sys 版本一致，避免引入第二套 windows 抽象。
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_WindowsAndMessaging",
+    # T-107：SetFocus 用于把键盘焦点交给交互窗口。
+    "Win32_UI_Input_KeyboardAndMouse",
+    # T-109：WTSRegisterSessionNotification 锁屏/解锁通知。
+    "Win32_System_RemoteDesktop",
+    # T-109：GetModuleHandleW 取得监听窗口的模块实例。
+    "Win32_System_LibraryLoader",
+    # T-111：启动早期检查 WebView2 Runtime 注册表版本。
+    "Win32_System_Registry",
+] }
+# 与 Tauri 2.13 使用的 raw-window-handle 0.6 对齐，用来取窗口 HWND。
+raw-window-handle = "0.6"
