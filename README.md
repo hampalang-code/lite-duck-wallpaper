@@ -8,7 +8,7 @@
 
 Windows 10/11 x64 便携版：[GitHub Releases](https://github.com/hampalang-code/lite-duck-wallpaper/releases/latest)
 
-- 文件名：`小鸭壁纸.exe`
+- 文件：[`lite-duck-wallpaper-v0.1.0.exe`](https://github.com/hampalang-code/lite-duck-wallpaper/releases/download/v0.1.0/lite-duck-wallpaper-v0.1.0.exe)
 - SHA256：`efd5f916f46c9ccfada823667b919e644e42007e8f1315d7ec52b7ca92e941ce`
 - 需要系统 WebView2 Runtime；未签名 exe 可能触发 SmartScreen，请自行确认来源
 - 本地双击即用，无需安装；移动 exe 后可在托盘重新开启自启
